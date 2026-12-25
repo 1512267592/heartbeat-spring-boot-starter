@@ -17,7 +17,7 @@
 </repositories>
 
 <dependency>
-    <groupId>com.github.1512267592</groupId>
+    <groupId>cn.songshukeshi</groupId>
     <artifactId>heartbeat-spring-boot-starter</artifactId>
     <version>v0.1.0</version>
 </dependency>
