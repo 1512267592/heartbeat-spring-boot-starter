@@ -1,12 +1,14 @@
 # heartbeat-spring-boot-starter
 
-给 Spring Boot 的定时任务加一个"心跳"：方法正常跑完后自动上报一次，没有按时上报由 Heartbeat 服务端判定失联并告警。
+English | [中文](README.zh-CN.md)
 
-> 配套服务：https://heartbeat.songshukeshi.cn （手机号登录即可，免费版 3 个监控项）
+Add a heartbeat to Spring Boot scheduled jobs: after a job finishes normally, the starter sends a ping to Heartbeat. When pings stop arriving, Heartbeat marks the monitor as down and alerts you.
 
-## 用法
+> Companion service: https://heartbeat.songshukeshi.cn (free plan: 3 monitors)
 
-### 1. 加依赖
+## Usage
+
+### 1. Add the dependency (JitPack)
 
 ```xml
 <repositories>
@@ -23,52 +25,52 @@
 </dependency>
 ```
 
-> 坐标以 JitPack 构建页面上实际给出的为准。
+> Use the coordinates shown on the JitPack build page if they differ.
 
-### 2. 配置
+### 2. Configure
 
-`application.yml`：
+`application.yml`:
 
 ```yaml
 heartbeat:
   base-url: https://heartbeat.songshukeshi.cn
   checks:
-    nightly-backup: <监控项的 token>
+    nightly-backup: <token of the monitor>
 ```
 
-### 3. 贴注解
+### 3. Annotate the scheduled method
 
 ```java
 @Heartbeat("nightly-backup")
 @Scheduled(cron = "0 0 3 * * ?")
 public void backup() {
-    // 业务逻辑
+    // your job
 }
 ```
 
-名字 = `heartbeat.checks` 里的 key；token 在 Heartbeat 控制台监控项的 ping 地址里。
+The annotation value is the key in `heartbeat.checks`; the token is the last path segment of the monitor's ping URL in the Heartbeat console.
 
-## 配置项
+## Configuration
 
-| key | 默认 | 说明 |
+| Key | Default | Description |
 |---|---|---|
-| `heartbeat.enabled` | `true` | 总开关，`false` 时整个 starter 不加载 |
-| `heartbeat.base-url` | `http://localhost:8080` | Heartbeat 服务地址 |
-| `heartbeat.checks.<name>` | - | 监控项名 → ping token |
+| `heartbeat.enabled` | `true` | Master switch. When `false`, the starter does not activate |
+| `heartbeat.base-url` | `http://localhost:8080` | Heartbeat server base URL |
+| `heartbeat.checks.<name>` | – | Monitor name → ping token |
 
-## 行为
+## Behavior
 
-- 方法**正常返回**才上报；抛异常不上报（等失联判定）
-- 上报是**异步**的（单线程后台执行器），任何失败只打日志，绝不影响业务任务
-- 名字在 `checks` 里找不到时打一条 warn 并跳过
-- 请求超时：连接 2s / 请求 3s
+- A ping is sent only when the method **returns normally**; if it throws, no ping is sent (the monitor will go down)
+- Pings are **asynchronous** (single background thread); failures are only logged and never affect the business job
+- If the name is not found in `checks`, a warning is logged and the ping is skipped
+- Timeouts: connect 2s / request 3s
 
-## 注意
+## Notes
 
-- 同类内部自调用（`this.method()`）不会被切面拦截 —— Spring AOP 代理的限制
-- 建议把 `@Heartbeat` 贴在外层 `@Scheduled` 方法上
+- Self-invocation (`this.method()`) is not intercepted by the AOP aspect — a Spring AOP limitation
+- Put `@Heartbeat` on the outer `@Scheduled` method
 
-## 本地构建
+## Build
 
 ```bash
 mvn -B package
